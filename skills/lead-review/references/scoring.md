@@ -12,7 +12,7 @@
 | 9     | Excellent: clean, robust, well supported by evidence                        | Pass; target           |
 | 10    | Exemplary for this scope: no meaningful improvement without overengineering | Pass; target           |
 
-Target 9–10 while respecting YAGNI. An 8 is acceptable and needs no churn just to raise it. Do not reward elaborate abstractions, extra dependencies, or test counts. A short file or a passing test alone does not earn a 10.
+Target 9–10 while respecting YAGNI. An 8 is acceptable and needs no churn just to raise it, but every applicable score below 9 states why it is not a 9: one short, plain sentence naming the concrete gap, not a restatement of the criterion. Do not reward elaborate abstractions, extra dependencies, or test counts. A short file or a passing test alone does not earn a 10.
 
 **Zero means genuinely not applicable** — not unknown, untested, inconvenient, or poor. If an applicable criterion cannot be verified, explain the missing evidence, give a provisional score of at most 7, and mark the task blocked. A missing required check blocks merge even when static scores are high. If every criterion is 0, no meaningful review happened; reconsider scope before issuing a verdict.
 

@@ -1,6 +1,6 @@
 # Final lead report
 
-Write this after the report card. Keep it concise, but include every score and every required check status. Longer evidence or ADRs belong in repository docs when useful.
+Write this after the report card. Keep it concise, but include every score and every required check status. For every applicable score below 9, start the evidence cell with "Why not 9:" and one plain sentence naming the gap. Longer evidence or ADRs belong in repository docs when useful.
 
 ```markdown
 **Task:** <ID and title>

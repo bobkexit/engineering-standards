@@ -201,6 +201,16 @@
       warnings.push("Scorecard incomplete: missing " + missing.join(", "));
     if (applicable.length === 0)
       warnings.push("Every criterion is N/A, so no meaningful review occurred");
+    const unexplained = applicable
+      .filter((row) => row.score < EXCELLENT_SCORE && !row.note)
+      .map((row) => row.id);
+    if (unexplained.length > 0)
+      warnings.push(
+        "Missing the reason for scoring below " +
+          EXCELLENT_SCORE +
+          ": " +
+          unexplained.join(", "),
+      );
     if (report.verdict !== "READY FOR MERGE") return warnings;
     if (minimum < PASSING_SCORE)
       warnings.push(
@@ -288,13 +298,22 @@
       element("span", "text-align: right; color: " + color + ";", label),
     );
     details.appendChild(summary);
-    details.appendChild(
-      element(
-        "p",
-        "font-size: 13px; color: var(--text-secondary); margin: 0 0 6px;",
-        row.note,
-      ),
+    const note = element(
+      "p",
+      "font-size: 13px; color: var(--text-secondary); margin: 0 0 6px;",
     );
+    if (applicable && row.score < EXCELLENT_SCORE) {
+      details.open = true;
+      note.appendChild(
+        element(
+          "span",
+          "font-weight: 500; color: " + scoreTextColor(row.score) + ";",
+          "Why not " + EXCELLENT_SCORE + ": ",
+        ),
+      );
+    }
+    note.appendChild(document.createTextNode(row.note || ""));
+    details.appendChild(note);
     return details;
   }
 
