@@ -5,7 +5,7 @@
   "author": {
     "name": "Nikolay Matorin"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "keywords": ["standards", "code-review", "scorecard", "workflow"],
   "skills": "./skills/",
   "agents": ["./agents/implementer.md", "./agents/reviewer.md"]

@@ -53,3 +53,7 @@ ln -s <path to clone>/skills/lead-review ~/.agents/skills/lead-review
 ```
 
 Check with `codex debug prompt-input 'probe'`, which should list both skills. Do not also link them into `~/.claude/skills`: Claude Code already gets them from the plugin. The visual report card needs Claude's inline visual tool; on Codex the review writes the report only.
+
+## License
+
+[MIT](LICENSE)
