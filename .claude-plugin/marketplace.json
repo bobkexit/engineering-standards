@@ -1,0 +1,17 @@
+{
+  "name": "engineering-standards",
+  "owner": {
+    "name": "Nikolay Matorin"
+  },
+  "metadata": {
+    "description": "Personal marketplace for the engineering-standards plugin.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "engineering-standards",
+      "description": "Portable engineering contract, lead review scorecard, and implementer/reviewer agents.",
+      "source": "./"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "engineering-standards",
+  "version": "1.0.0",
+  "description": "The owner's portable engineering contract: coding standards C01–C13, lead/worker delivery, Git workflow, and the lead review scorecard with a visual report card.",
+  "author": {
+    "name": "Nikolay Matorin"
+  },
+  "license": "UNLICENSED",
+  "keywords": ["standards", "code-review", "scorecard", "workflow"],
+  "skills": "./skills/",
+  "agents": ["./agents/implementer.md", "./agents/reviewer.md"]
+}

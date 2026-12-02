@@ -1,0 +1,381 @@
+<h2 class="sr-only" id="sr-summary">Lead review report card</h2>
+<style>
+  .rc-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px 44px;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 0;
+    font-size: 14px;
+  }
+  .rc-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bg-neutral);
+    overflow: hidden;
+  }
+  .rc-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+  .rc-section {
+    border-top: 0.5px solid var(--border);
+    padding-top: 14px;
+    margin-top: 14px;
+  }
+  .rc-label {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 8px;
+  }
+  .rc-muted {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 2px 0 0;
+  }
+  details.rc-score > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  details.rc-score > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+<div
+  style="
+    background: var(--surface-2);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+  "
+>
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    "
+  >
+    <span
+      id="rc-verdict"
+      style="font-size: 12px; padding: 3px 10px; border-radius: var(--radius)"
+    ></span>
+    <span id="rc-date" style="font-size: 13px; color: var(--text-muted)"></span>
+  </div>
+  <p
+    id="rc-task"
+    style="font-size: 20px; font-weight: 500; margin: 12px 0 2px"
+  ></p>
+  <p id="rc-meta" class="rc-muted"></p>
+  <div id="rc-warnings"></div>
+  <div
+    class="rc-section"
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    "
+  >
+    <div>
+      <p class="rc-muted" style="margin: 0">Average applicable score</p>
+      <p
+        id="rc-average"
+        style="font-size: 30px; font-weight: 500; margin: 4px 0 0"
+      ></p>
+    </div>
+    <div>
+      <p class="rc-muted" style="margin: 0">Minimum score (merge gate)</p>
+      <p
+        id="rc-minimum"
+        style="font-size: 30px; font-weight: 500; margin: 4px 0 0"
+      ></p>
+    </div>
+  </div>
+  <div id="rc-scores" style="margin-top: 10px"></div>
+  <div class="rc-section">
+    <p class="rc-label">Verification</p>
+    <div id="rc-checks"></div>
+  </div>
+  <div class="rc-section">
+    <p class="rc-label">Structural review</p>
+    <div id="rc-structure" style="font-size: 14px"></div>
+    <p class="rc-label" style="margin-top: 14px">Blockers</p>
+    <div id="rc-blockers" style="font-size: 14px"></div>
+    <p class="rc-label" style="margin-top: 14px">Next task</p>
+    <div id="rc-next" style="font-size: 14px"></div>
+  </div>
+</div>
+<script>
+  const report = {
+    task: "T-01 — Example task title",
+    verdict: "READY FOR MERGE",
+    date: "YYYY-MM-DD",
+    branch: "feat/t-01-example",
+    base: "develop",
+    pr: "not created",
+    delegation: "Worker model and lead model, or disclosed self-review",
+    scores: [
+      { id: "C01", name: "SOLID", score: 9, note: "Replace with one line of evidence." },
+      { id: "C02", name: "YAGNI", score: 9, note: "Replace with one line of evidence." },
+      { id: "C03", name: "Composition", score: 9, note: "Replace with one line of evidence." },
+      { id: "C04", name: "Documentation", score: 9, note: "Replace with one line of evidence." },
+      { id: "C05", name: "File size", score: 9, note: "Replace with one line of evidence." },
+      { id: "C06", name: "Maintainability", score: 9, note: "Replace with one line of evidence." },
+      { id: "C07", name: "Readability", score: 9, note: "Replace with one line of evidence." },
+      { id: "C08", name: "Function parameters", score: 9, note: "Replace with one line of evidence." },
+      { id: "C09", name: "Business logic tests", score: 9, note: "Replace with one line of evidence." },
+      { id: "C10", name: "Platform best practices", score: 9, note: "Replace with one line of evidence." },
+      { id: "C11", name: "Security and resilience", score: 9, note: "Replace with one line of evidence." },
+      { id: "C12", name: "Git workflow", score: 9, note: "Replace with one line of evidence." },
+      { id: "C13", name: "No magic numbers or strings", score: 9, note: "Replace with one line of evidence." },
+    ],
+    checks: [
+      { name: "Lint", status: "PASS", detail: "npm run lint" },
+      { name: "Type check", status: "PASS", detail: "npm run typecheck" },
+      { name: "Unit tests", status: "PASS", detail: "npm test" },
+    ],
+    filesOver250: [],
+    paramsOver6: [],
+    magicLiterals: [],
+    blockers: [],
+    next: "Next recommended task",
+  };
+
+  const CRITERIA = [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+  ];
+  const PASSING_SCORE = 8;
+  const EXCELLENT_SCORE = 9;
+  const MAX_SCORE = 10;
+  const VERDICT_TONES = {
+    "READY FOR MERGE": "success",
+    "NEEDS CHANGES": "warning",
+    "BLOCKED — NOT READY FOR MERGE": "danger",
+  };
+  const CHECK_STYLES = {
+    PASS: { icon: "ti-circle-check", color: "var(--text-success)" },
+    FAIL: { icon: "ti-circle-x", color: "var(--text-danger)" },
+    "NOT RUN": { icon: "ti-clock", color: "var(--text-warning)" },
+    "N/A": { icon: "ti-circle-minus", color: "var(--text-muted)" },
+  };
+
+  function element(tag, style, text) {
+    const node = document.createElement(tag);
+    if (style) node.style.cssText = style;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function scoreTextColor(score) {
+    if (score >= PASSING_SCORE) return "var(--text-success)";
+    if (score >= PASSING_SCORE - 2) return "var(--text-warning)";
+    return "var(--text-danger)";
+  }
+
+  function scoreFillColor(score) {
+    if (score >= EXCELLENT_SCORE) return "var(--fill-success)";
+    if (score >= PASSING_SCORE)
+      return "color-mix(in srgb, var(--fill-success) 55%, var(--fill-warning))";
+    if (score >= PASSING_SCORE - 2) return "var(--fill-warning)";
+    return "var(--fill-danger)";
+  }
+
+  function consistencyWarnings(applicable, minimum) {
+    const warnings = [];
+    const reported = report.scores.map((row) => row.id);
+    const missing = CRITERIA.filter((id) => !reported.includes(id));
+    if (missing.length > 0)
+      warnings.push("Scorecard incomplete: missing " + missing.join(", "));
+    if (applicable.length === 0)
+      warnings.push("Every criterion is N/A, so no meaningful review occurred");
+    if (report.verdict !== "READY FOR MERGE") return warnings;
+    if (minimum < PASSING_SCORE)
+      warnings.push(
+        "Verdict conflicts with a criterion below " + PASSING_SCORE,
+      );
+    if (
+      report.checks.some(
+        (check) => check.status === "FAIL" || check.status === "NOT RUN",
+      )
+    ) {
+      warnings.push("Verdict conflicts with a failed or unrun check");
+    }
+    if (report.blockers.length > 0)
+      warnings.push("Verdict conflicts with open blockers");
+    return warnings;
+  }
+
+  function renderHeader(applicable, minimum) {
+    const tone = VERDICT_TONES[report.verdict] || "warning";
+    const verdict = document.getElementById("rc-verdict");
+    verdict.textContent = report.verdict;
+    verdict.style.background = "var(--bg-" + tone + ")";
+    verdict.style.color = "var(--text-" + tone + ")";
+    document.getElementById("rc-date").textContent = report.date;
+    document.getElementById("rc-task").textContent = report.task;
+    document.getElementById("rc-meta").textContent =
+      "Branch: " +
+      report.branch +
+      " → " +
+      report.base +
+      " · PR: " +
+      report.pr +
+      " · " +
+      report.delegation;
+    const warningBox = document.getElementById("rc-warnings");
+    consistencyWarnings(applicable, minimum).forEach((text) => {
+      warningBox.appendChild(
+        element(
+          "p",
+          "font-size: 13px; color: var(--text-danger); margin: 8px 0 0;",
+          text,
+        ),
+      );
+    });
+  }
+
+  function renderTotals(applicable, minimum) {
+    const sum = applicable.reduce((total, row) => total + row.score, 0);
+    const average = applicable.length ? sum / applicable.length : 0;
+    const averageNode = document.getElementById("rc-average");
+    averageNode.textContent = average.toFixed(1) + " / " + MAX_SCORE;
+    averageNode.style.color = scoreTextColor(average);
+    const minimumNode = document.getElementById("rc-minimum");
+    minimumNode.textContent = applicable.length
+      ? minimum + " / " + MAX_SCORE
+      : "—";
+    minimumNode.style.color = scoreTextColor(minimum);
+  }
+
+  function renderScoreRow(row) {
+    const details = element("details");
+    details.className = "rc-score";
+    const summary = element("summary");
+    summary.className = "rc-row";
+    summary.appendChild(element("span", "", row.id + " " + row.name));
+    const track = element("div");
+    track.className = "rc-track";
+    const applicable = row.score > 0;
+    if (applicable) {
+      const fill = element(
+        "div",
+        "width: " +
+          (row.score / MAX_SCORE) * 100 +
+          "%; background: " +
+          scoreFillColor(row.score) +
+          ";",
+      );
+      fill.className = "rc-fill";
+      track.appendChild(fill);
+    }
+    summary.appendChild(track);
+    const label = applicable ? row.score + "/" + MAX_SCORE : "N/A";
+    const color = applicable ? scoreTextColor(row.score) : "var(--text-muted)";
+    summary.appendChild(
+      element("span", "text-align: right; color: " + color + ";", label),
+    );
+    details.appendChild(summary);
+    details.appendChild(
+      element(
+        "p",
+        "font-size: 13px; color: var(--text-secondary); margin: 0 0 6px;",
+        row.note,
+      ),
+    );
+    return details;
+  }
+
+  function renderCheck(check) {
+    const style = CHECK_STYLES[check.status] || CHECK_STYLES["NOT RUN"];
+    const row = element(
+      "div",
+      "display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 14px;",
+    );
+    const icon = element("i", "font-size: 18px; color: " + style.color + ";");
+    icon.className = "ti " + style.icon;
+    icon.setAttribute("aria-hidden", "true");
+    row.appendChild(icon);
+    const body = element("div", "flex: 1; min-width: 0;");
+    body.appendChild(element("div", "", check.name));
+    if (check.detail) {
+      const detail = element("p", "", check.detail);
+      detail.className = "rc-muted";
+      body.appendChild(detail);
+    }
+    row.appendChild(body);
+    row.appendChild(
+      element(
+        "span",
+        "font-size: 13px; color: " + style.color + ";",
+        check.status,
+      ),
+    );
+    return row;
+  }
+
+  function listOrNone(items) {
+    return items.length ? items.join("; ") : "None";
+  }
+
+  function renderFooter() {
+    const structure = document.getElementById("rc-structure");
+    [
+      ["Files exceeding 250 lines", report.filesOver250],
+      ["Functions exceeding 6 parameters", report.paramsOver6],
+      ["Magic numbers or strings", report.magicLiterals],
+    ].forEach(([label, items]) => {
+      structure.appendChild(
+        element("p", "margin: 0 0 4px;", label + ": " + listOrNone(items)),
+      );
+    });
+    const blockerColor = report.blockers.length
+      ? "var(--text-danger)"
+      : "var(--text-primary)";
+    document
+      .getElementById("rc-blockers")
+      .appendChild(
+        element(
+          "p",
+          "margin: 0; color: " + blockerColor + ";",
+          listOrNone(report.blockers),
+        ),
+      );
+    document.getElementById("rc-next").textContent = report.next;
+  }
+
+  const applicableScores = report.scores.filter((row) => row.score > 0);
+  const minimumScore = applicableScores.length
+    ? Math.min(...applicableScores.map((row) => row.score))
+    : 0;
+  renderHeader(applicableScores, minimumScore);
+  renderTotals(applicableScores, minimumScore);
+  report.scores.forEach((row) =>
+    document.getElementById("rc-scores").appendChild(renderScoreRow(row)),
+  );
+  report.checks.forEach((check) =>
+    document.getElementById("rc-checks").appendChild(renderCheck(check)),
+  );
+  renderFooter();
+  document.getElementById("sr-summary").textContent =
+    report.task +
+    ": " +
+    report.verdict +
+    ", minimum applicable score " +
+    minimumScore +
+    " of " +
+    MAX_SCORE +
+    ".";
+</script>
