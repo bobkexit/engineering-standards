@@ -17,7 +17,7 @@ Projects keep only what is specific to them (product, architecture, roadmap) plu
 ## Install
 
 ```bash
-claude plugin marketplace add ~/Developer/Toolchains/engineering-standards
+claude plugin marketplace add bobkexit/engineering-standards
 ```
 
 ```bash
@@ -26,7 +26,7 @@ claude plugin install engineering-standards@engineering-standards
 
 Start a new session afterwards. Check that `/engineering-standards:lead-review` appears and that `/agents` lists `engineering-standards:implementer` and `engineering-standards:reviewer`.
 
-After pushing this repository to GitHub, other machines can add it with `claude plugin marketplace add <owner>/<repo>` instead of the local path.
+To work on the contract itself, clone this repository and add the clone instead (`claude plugin marketplace add <path to clone>`), so edits apply in your next session without an update step.
 
 ## Adopt in a project
 
@@ -45,11 +45,11 @@ Add a stack by creating `skills/engineering-standards/references/stacks/<name>.m
 The skills use the open `SKILL.md` format. Codex reads skills from `~/.agents/skills`, so link both folders there:
 
 ```bash
-ln -s ~/Developer/Toolchains/engineering-standards/skills/engineering-standards ~/.agents/skills/engineering-standards
+ln -s <path to clone>/skills/engineering-standards ~/.agents/skills/engineering-standards
 ```
 
 ```bash
-ln -s ~/Developer/Toolchains/engineering-standards/skills/lead-review ~/.agents/skills/lead-review
+ln -s <path to clone>/skills/lead-review ~/.agents/skills/lead-review
 ```
 
 Check with `codex debug prompt-input 'probe'`, which should list both skills. Do not also link them into `~/.claude/skills`: Claude Code already gets them from the plugin. The visual report card needs Claude's inline visual tool; on Codex the review writes the report only.
