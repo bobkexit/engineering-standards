@@ -6,13 +6,13 @@ Projects keep only what is specific to them (product, architecture, roadmap) plu
 
 ## Contents
 
-| Path                            | Purpose                                                                                                                                        |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skills/engineering-standards/` | The contract. `SKILL.md` is the entry point; `references/` holds the criteria, delivery process, Git rules, profile format, and stack add-ons. |
-| `skills/lead-review/`           | The §9 review: scoring scale, verdicts, report card template, final report template. Invoke with `/engineering-standards:lead-review` or let the lead trigger it.    |
-| `agents/implementer.md`         | Scoped implementation worker (Opus).                                                                                                           |
-| `agents/reviewer.md`            | Independent read-only reviewer for high-risk changes.                                                                                          |
-| `templates/global-CLAUDE.md`    | A few lines to paste into `~/.claude/CLAUDE.md` so every session defaults to the contract.                                                     |
+| Path                            | Purpose                                                                                                                                                           |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skills/engineering-standards/` | The contract. `SKILL.md` is the entry point; `references/` holds the criteria, delivery process, Git rules, profile format, and stack add-ons.                    |
+| `skills/lead-review/`           | The §9 review: scoring scale, verdicts, report card template, final report template. Invoke with `/engineering-standards:lead-review` or let the lead trigger it. |
+| `agents/implementer.md`         | Scoped implementation worker (Opus).                                                                                                                              |
+| `agents/reviewer.md`            | Independent read-only reviewer for high-risk changes.                                                                                                             |
+| `templates/global-CLAUDE.md`    | A few lines to paste into `~/.claude/CLAUDE.md` so every session defaults to the contract.                                                                        |
 
 ## Install
 
@@ -42,4 +42,14 @@ Add a stack by creating `skills/engineering-standards/references/stacks/<name>.m
 
 ## Other agents (Codex)
 
-The skills use the open `SKILL.md` format. Codex and other hosts that read skill folders can use `skills/engineering-standards` and `skills/lead-review` directly, for example by symlinking them into the host's skills directory. Check your Codex version's docs for the exact location. The visual report card needs Claude's inline visual tool; on other hosts the review skips it and writes the report only.
+The skills use the open `SKILL.md` format. Codex reads skills from `~/.agents/skills`, so link both folders there:
+
+```bash
+ln -s ~/Developer/Toolchains/engineering-standards/skills/engineering-standards ~/.agents/skills/engineering-standards
+```
+
+```bash
+ln -s ~/Developer/Toolchains/engineering-standards/skills/lead-review ~/.agents/skills/lead-review
+```
+
+Check with `codex debug prompt-input 'probe'`, which should list both skills. Do not also link them into `~/.claude/skills`: Claude Code already gets them from the plugin. The visual report card needs Claude's inline visual tool; on Codex the review writes the report only.
